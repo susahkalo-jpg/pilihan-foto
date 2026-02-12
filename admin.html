@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klien - Pilih Foto Photography (Preview Google Drive)</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .counter-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .selected-count {
+            background: #667eea;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .selected-count h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .max-info {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0aec0;
+        }
+
+        .filter-category {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 12px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: white;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* Photo Grid */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .photo-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            border: 3px solid transparent;
+            position: relative;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .photo-card.selected {
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .photo-preview {
+            width: 100%;
+            height: 200px;
+            background: #edf2f7;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .photo-preview:hover img {
+            transform: scale(1.05);
+        }
+
+        .preview-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .photo-preview:hover .preview-overlay {
+            opacity: 1;
+        }
+
+        .preview-overlay span {
+            background: white;
+            color: #333;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+
+        .check-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #48bb78;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            display: none;
+            z-index: 2;
+        }
+
+        .selected .check-icon {
+            display: flex;
+        }
+
+        .photo-info {
+            padding: 15px;
+        }
+
+        .photo-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .photo-desc {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .photo-category {
+            display: inline-block;
+            background: #667eea15;
+            color: #667eea;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .drive-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #f0f0f0;
+            padding: 5px 12px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #4a5568;
+        }
+
+        /* Selection List */
+        .selection-list {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .selection-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .selection-items {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .selection-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .selection-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-number {
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .item-title {
+            flex: 1;
+            margin-left: 15px;
+            color: #2d3748;
+        }
+
+        .remove-btn {
+            color: #e53e3e;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .remove-btn:hover {
+            background: #fed7d7;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-wa {
+            background: #25D366;
+            color: white;
+        }
+
+        .btn-wa:hover {
+            background: #128C7E;
+            transform: translateY(-2px);
+        }
+
+        .btn-reset {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #c53030;
+        }
+
+        /* Modal Preview */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        .modal-content iframe {
+            width: 800px;
+            height: 600px;
+            border: none;
+            border-radius: 10px;
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 10px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #cbd5e0;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .counter-card {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .photo-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .modal-content iframe {
+                width: 100%;
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-camera"></i> Pilih Foto Anda</h1>
+            <p style="opacity: 0.95; margin-top: 10px;">Klik gambar untuk preview, klik tombol pilih untuk memilih foto</p>
+        </header>
+
+        <div class="counter-card">
+            <div class="selected-count">
+                <h3 id="selectedCount">0</h3>
+                <p>Foto Dipilih</p>
+            </div>
+            <div class="max-info">
+                <i class="fas fa-info-circle"></i> Maksimal 200 foto
+                <br>
+                <span style="font-size: 0.8rem;">Klik <i class="fas fa-check-circle" style="color: #48bb78;"></i> untuk memilih</span>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Cari foto atau album..." onkeyup="filterPhotos()">
+            </div>
+            <div class="filter-category" id="categoryFilters">
+                <button class="category-btn active" onclick="filterByCategory('all')">Semua</button>
+                <button class="category-btn" onclick="filterByCategory('Wedding')">Wedding</button>
+                <button class="category-btn" onclick="filterByCategory('Pre-wedding')">Pre-wedding</button>
+                <button class="category-btn" onclick="filterByCategory('Graduation')">Wisuda</button>
+            </div>
+        </div>
+
+        <!-- Photo Grid -->
+        <div id="photoGrid" class="photo-grid">
+            <!-- Photos will be displayed here -->
+        </div>
+
+        <!-- Selection List -->
+        <div class="selection-list" id="selectionList">
+            <div class="selection-header">
+                <h3><i class="fas fa-list-ul"></i> Foto yang Dipilih</h3>
+                <span id="selectedCountDetail">0/200 foto</span>
+            </div>
+            <div id="selectedItems" class="selection-items">
+                <!-- Selected items will be displayed here -->
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button onclick="sendToWhatsApp()" class="btn btn-wa">
+                <i class="fab fa-whatsapp"></i> Kirim Pilihan ke WA Admin
+            </button>
+            <button onclick="resetSelection()" class="btn btn-reset">
+                <i class="fas fa-undo"></i> Reset Semua Pilihan
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Preview -->
+    <div id="previewModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closePreview()">&times;</span>
+            <iframe id="previewFrame" frameborder="0" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <script>
+        let photoLinks = [];
+        let adminWA = "6281234567890";
+        let selectedPhotos = [];
+        let currentFilter = 'all';
+        let searchTerm = '';
+
+        function initData() {
+            const savedLinks = localStorage.getItem('photoLinks');
+            if (savedLinks) {
+                photoLinks = JSON.parse(savedLinks);
+                console.log('Loaded photos:', photoLinks);
+            }
+            
+            const savedWA = localStorage.getItem('adminWA');
+            if (savedWA) {
+                adminWA = savedWA;
+            }
+            
+            const savedSelection = sessionStorage.getItem('selectedPhotos');
+            if (savedSelection) {
+                selectedPhotos = JSON.parse(savedSelection);
+            }
+            
+            displayPhotos();
+            updateSelectionDisplay();
+        }
+
+        function getDrivePreviewUrl(fileId) {
+            if (!fileId) return null;
+            // Format thumbnail Google Drive - INI YANG BISA PREVIEW
+            return `https://drive.google.com/thumbnail?id=${fileId}&sz=w800`;
+        }
+
+        function getDriveEmbedUrl(fileId) {
+            if (!fileId) return null;
+            // Format embed untuk preview di modal
+            return `https://drive.google.com/file/d/${fileId}/preview`;
+        }
+
+        function displayPhotos() {
+            const photoGrid = document.getElementById('photoGrid');
+            
+            if (photoLinks.length === 0) {
+                photoGrid.innerHTML = `
+                    <div style="grid-column: 1/-1;">
+                        <div class="empty-state">
+                            <i class="fas fa-images"></i>
+                            <h3 style="margin-bottom: 10px;">Belum Ada Foto</h3>
+                            <p>Admin belum menambahkan link foto. Silahkan hubungi admin.</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Filter photos
+            let filteredPhotos = photoLinks;
+            
+            if (currentFilter !== 'all') {
+                filteredPhotos = filteredPhotos.filter(p => p.category === currentFilter);
+            }
+            
+            if (searchTerm) {
+                filteredPhotos = filteredPhotos.filter(p => 
+                    p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    p.desc.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
+
+            if (filteredPhotos.length === 0) {
+                photoGrid.innerHTML = `
+                    <div style="grid-column: 1/-1;">
+                        <div class="empty-state">
+                            <i class="fas fa-search"></i>
+                            <h3>Tidak Ditemukan</h3>
+                            <p>Tidak ada foto dengan kata kunci "${searchTerm}"</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            filteredPhotos.forEach((item) => {
+                const isSelected = selectedPhotos.some(p => p.id === item.id);
+                const previewUrl = item.fileId ? getDrivePreviewUrl(item.fileId) : null;
+                const embedUrl = item.fileId ? getDriveEmbedUrl(item.fileId) : null;
+                
+                html += `
+                    <div class="photo-card ${isSelected ? 'selected' : ''}" data-id="${item.id}">
+                        <div class="photo-preview" onclick="openPreview('${embedUrl || item.link}')">
+                            ${previewUrl ? 
+                                `<img src="${previewUrl}" alt="${item.title}" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300?text=Google+Drive';">` : 
+                                `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:#e2e8f0;">
+                                    <i class="fas fa-google-drive" style="font-size: 4rem; color: #4285F4;"></i>
+                                </div>`
+                            }
+                            <div class="preview-overlay">
+                                <span><i class="fas fa-eye"></i> Klik Preview</span>
+                            </div>
+                            <div class="check-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                        </div>
+                        <div class="photo-info">
+                            <div class="photo-title">${item.title}</div>
+                            <div class="photo-desc">${item.desc}</div>
+                            <span class="photo-category"><i class="fas fa-tag"></i> ${item.category || 'Foto'}</span>
+                            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                <button onclick="event.stopPropagation(); togglePhoto(${item.id}, '${item.title.replace(/'/g, "\\'")}')" 
+                                    style="flex: 1; background: ${isSelected ? '#e53e3e' : '#48bb78'}; color: white; padding: 8px; border: none; border-radius: 5px; cursor: pointer;">
+                                    <i class="fas fa-${isSelected ? 'times' : 'check'}"></i> 
+                                    ${isSelected ? 'Batalkan' : 'Pilih Foto'}
+                                </button>
+                                <a href="${item.link}" target="_blank" style="background: #4285F4; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none; display: flex; align-items: center;">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                            </div>
+                            <div class="drive-badge">
+                                <i class="fas fa-google-drive"></i> Google Drive
+                                ${item.fileId ? '<span style="color: #48bb78;">✓ Preview Ready</span>' : '<span style="color: #e53e3e;">✗ No Preview</span>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            photoGrid.innerHTML = html;
+        }
+
+        function openPreview(url) {
+            if (!url) {
+                alert('Link preview tidak tersedia');
+                return;
+            }
+            
+            const modal = document.getElementById('previewModal');
+            const frame = document.getElementById('previewFrame');
+            frame.src = url;
+            modal.classList.add('active');
+        }
+
+        function closePreview() {
+            const modal = document.getElementById('previewModal');
+            const frame = document.getElementById('previewFrame');
+            frame.src = '';
+            modal.classList.remove('active');
+        }
+
+        function togglePhoto(id, title) {
+            const photo = photoLinks.find(p => p.id === id);
+            
+            const index = selectedPhotos.findIndex(p => p.id === id);
+            
+            if (index === -1) {
+                if (selectedPhotos.length >= 200) {
+                    alert('Maaf, Anda hanya dapat memilih maksimal 200 foto!');
+                    return;
+                }
+                
+                const photoNumber = selectedPhotos.length + 1;
+                selectedPhotos.push({
+                    id: id,
+                    number: photoNumber,
+                    title: title,
+                    link: photo.link,
+                    fileId: photo.fileId,
+                    category: photo.category
+                });
+            } else {
+                selectedPhotos.splice(index, 1);
+                selectedPhotos.forEach((p, i) => {
+                    p.number = i + 1;
+                });
+            }
+            
+            sessionStorage.setItem('selectedPhotos', JSON.stringify(selectedPhotos));
+            displayPhotos();
+            updateSelectionDisplay();
+        }
+
+        function updateSelectionDisplay() {
+            const selectedCount = document.getElementById('selectedCount');
+            const selectedCountDetail = document.getElementById('selectedCountDetail');
+            const selectedItems = document.getElementById('selectedItems');
+            
+            selectedCount.textContent = selectedPhotos.length;
+            selectedCountDetail.textContent = `${selectedPhotos.length}/200 foto`;
+            
+            if (selectedPhotos.length === 0) {
+                selectedItems.innerHTML = '<p style="text-align: center; color: #718096; padding: 20px;">Belum ada foto yang dipilih</p>';
+                return;
+            }
+            
+            let html = '';
+            selectedPhotos.forEach(photo => {
+                html += `
+                    <div class="selection-item">
+                        <div class="item-number">${photo.number}</div>
+                        <div class="item-title">${photo.title}</div>
+                        <div class="remove-btn" onclick="removePhoto(${photo.id})">
+                            <i class="fas fa-times"></i>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            selectedItems.innerHTML = html;
+        }
+
+        function removePhoto(id) {
+            const index = selectedPhotos.findIndex(p => p.id === id);
+            if (index !== -1) {
+                selectedPhotos.splice(index, 1);
+                selectedPhotos.forEach((p, i) => {
+                    p.number = i + 1;
+                });
+                
+                sessionStorage.setItem('selectedPhotos', JSON.stringify(selectedPhotos));
+                displayPhotos();
+                updateSelectionDisplay();
+            }
+        }
+
+        function resetSelection() {
+            if (confirm('Yakin ingin mereset semua pilihan foto?')) {
+                selectedPhotos = [];
+                sessionStorage.setItem('selectedPhotos', JSON.stringify(selectedPhotos));
+                displayPhotos();
+                updateSelectionDisplay();
+            }
+        }
+
+        function filterPhotos() {
+            searchTerm = document.getElementById('searchInput').value;
+            displayPhotos();
+        }
+
+        function filterByCategory(category) {
+            currentFilter = category;
+            
+            // Update active button
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            displayPhotos();
+        }
+
+        function sendToWhatsApp() {
+            if (selectedPhotos.length === 0) {
+                alert('Anda belum memilih foto!');
+                return;
+            }
+
+            if (!adminWA || adminWA === '') {
+                alert('Nomor WhatsApp admin belum disetting!');
+                return;
+            }
+
+            const clientName = prompt('Masukkan nama Anda:', 'Klien') || 'Klien';
+            
+            let message = `*PILIHAN FOTO PHOTOGRAPHY*%0A%0A`;
+            message += `Nama: *${clientName}*%0A`;
+            message += `Jumlah: *${selectedPhotos.length}* foto%0A`;
+            message += `Waktu: *${new Date().toLocaleString('id-ID')}*%0A%0A`;
+            message += `*DAFTAR FOTO DIPILIH:*%0A`;
+            
+            selectedPhotos.forEach((photo, index) => {
+                message += `${index + 1}. *${photo.title}*%0A`;
+                message += `   📁 Link: ${photo.link}%0A`;
+                if (photo.fileId) {
+                    message += `   🖼️ Preview: https://drive.google.com/thumbnail?id=${photo.fileId}&sz=w800%0A`;
+                }
+                message += `%0A`;
+            });
+            
+            message += `%0A_Dikirim via sistem pemilihan foto_`;
+
+            const waUrl = `https://wa.me/${adminWA}?text=${message}`;
+            window.open(waUrl, '_blank');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('previewModal');
+            if (event.target === modal) {
+                closePreview();
+            }
+        };
+
+        window.onload = initData;
+    </script>
+</body>
+</html>
